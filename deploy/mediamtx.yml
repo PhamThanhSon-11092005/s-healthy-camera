@@ -1,0 +1,33 @@
+# Verified against bluenviron/mediamtx v1.15.4; never expose these ports publicly.
+logLevel: error
+logDestinations: []
+readTimeout: 8s
+writeTimeout: 8s
+authMethod: internal
+# Filled by indexed MTX_AUTHINTERNALUSERS_0_* environment variables; no anonymous defaults.
+authInternalUsers: []
+api: yes
+apiAddress: :9997
+apiAllowOrigins: []
+rtsp: no
+rtmp: no
+webrtc: yes
+webrtcAddress: 127.0.0.1:8889
+webrtcAllowOrigins: []
+webrtcLocalUDPAddress: 127.0.0.1:8189
+webrtcIPsFromInterfaces: no
+webrtcAdditionalHosts: [127.0.0.1]
+srt: no
+playback: no
+metrics: no
+pprof: no
+hls: yes
+hlsAddress: :8888
+hlsAllowOrigins: []
+hlsVariant: fmp4
+hlsAlwaysRemux: no
+hlsSegmentDuration: 1s
+hlsSegmentCount: 4
+hlsSegmentMaxSize: 8M
+hlsMuxerCloseAfter: 5s
+paths: {}
