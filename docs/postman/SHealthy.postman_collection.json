@@ -1,0 +1,5385 @@
+{
+  "info": {
+    "name": "S-Healthy - Toàn bộ 108 API",
+    "description": "Bộ request theo 108 thao tác HTTP trong 16 controller. Chạy trên môi trường kiểm thử. Thứ tự folder tạo dữ liệu rồi dọn các tài nguyên vừa tạo; tài khoản test vẫn tồn tại. Đọc README.md trước khi chạy. Các API upload, intake, camera và ca/bàn giao có điều kiện riêng.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{ownerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const now = new Date();",
+          "const local = new Date(now.getTime() + 7 * 3600000);",
+          "pm.environment.set(\"today\", local.toISOString().slice(0,10));",
+          "pm.environment.set(\"pastInstant\", new Date(now.getTime() - 60000).toISOString());",
+          "pm.environment.set(\"rangeStart\", new Date(local.getTime() - 7 * 86400000).toISOString().slice(0,10));",
+          "pm.environment.set(\"rangeFrom\", new Date(now.getTime() - 7 * 86400000).toISOString());",
+          "pm.environment.set(\"rangeTo\", now.toISOString());"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Tài khoản kiểm thử",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.environment.set(\"ownerId\", pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = Date.now().toString() + \"-\" + Math.floor(Math.random() * 100000);",
+                  "pm.environment.set(\"ownerEmail\", \"owner-\" + run + \"@example.com\");",
+                  "pm.environment.set(\"memberEmail\", \"member-\" + run + \"@example.com\");",
+                  "const generated = [\"ownerToken\",\"memberToken\",\"ownerId\",\"memberId\",\"profileId\",\"contactId\",\"conditionId\",\"historyId\",\"allergyId\",\"documentId\",\"measurementId\",\"entryId\",\"sosId\",\"incidentId\",\"incidentDeleteId\",\"reminderId\",\"intakeId\",\"appointmentId\",\"notificationId\",\"cameraId\",\"streamSessionId\",\"streamToken\",\"shiftId\",\"targetShiftId\",\"disposableShiftId\"];",
+                  "generated.forEach(k => pm.environment.unset(k));",
+                  "pm.environment.set(\"incidentRequestId\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "const local = new Date(Date.now() + 7 * 3600000);",
+                  "local.setUTCMinutes(local.getUTCMinutes() + 2, 0, 0);",
+                  "pm.environment.set(\"doseTime\", local.toISOString().slice(11,16));",
+                  "pm.environment.set(\"appointmentAt\", new Date(Date.now() + 7 * 86400000).toISOString());",
+                  "[\"shiftStart\",\"shiftEnd\",\"targetShiftStart\",\"targetShiftEnd\",\"disposableShiftStart\",\"disposableShiftEnd\"].forEach((k,n) => pm.environment.set(k, new Date(Date.now() + [24,25,25,26,30,31][n] * 3600000).toISOString()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Nguồn: AuthController. HTTP thành công dự kiến: 201.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Văn An (test)\",\n  \"email\": \"{{ownerEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const data = pm.response.json(); pm.environment.set(\"ownerToken\", data.accessToken); pm.environment.set(\"ownerId\", data.user.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Nguồn: AuthController. HTTP thành công dự kiến: 200.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{ownerEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng ký người thân kiểm thử",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201)); if (pm.response.code === 201) pm.environment.set(\"memberId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Nguồn: AuthController. HTTP thành công dự kiến: 201.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Người thân kiểm thử\",\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng nhập người thân kiểm thử",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200)); if (pm.response.code === 200) pm.environment.set(\"memberToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Nguồn: AuthController. HTTP thành công dự kiến: 200.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/auth/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Nguồn: AuthController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Hồ sơ, địa chỉ, liên hệ",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"profileId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Thị Mai (dữ liệu test)\",\n  \"dateOfBirth\": \"1955-05-15\",\n  \"ageGroup\": \"ELDERLY\",\n  \"gender\": \"FEMALE\",\n  \"medicalNotes\": \"Hồ sơ giả lập để kiểm thử API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Thị Mai (dữ liệu test)\",\n  \"dateOfBirth\": \"1955-05-15\",\n  \"ageGroup\": \"ELDERLY\",\n  \"gender\": \"FEMALE\",\n  \"medicalNotes\": \"Hồ sơ giả lập để kiểm thử API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{id}/address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "address"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"addressLine\": \"123 Đường Mẫu\",\n  \"ward\": \"Phường Minh Họa\",\n  \"province\": \"Thành phố Hồ Chí Minh\",\n  \"countryCode\": \"VN\",\n  \"latitude\": 10.7769,\n  \"longitude\": 106.7009\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{id}/address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "address"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{id}/emergency-contacts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"contactId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/emergency-contacts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "emergency-contacts"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Văn An\",\n  \"phone\": \"0901234567\",\n  \"relationship\": \"Con\",\n  \"priority\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{id}/emergency-contacts/{contactId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/emergency-contacts/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "emergency-contacts",
+                "{{contactId}}"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Văn An\",\n  \"phone\": \"0901234567\",\n  \"relationship\": \"Con\",\n  \"priority\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{id}/emergency-contacts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/emergency-contacts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "emergency-contacts"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{id}/emergency-contacts/{contactId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/emergency-contacts/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "emergency-contacts",
+                "{{contactId}}"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Chia sẻ hồ sơ",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/caregivers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/caregivers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "caregivers"
+              ]
+            },
+            "description": "Nguồn: CareTeamController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/caregivers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/caregivers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "caregivers"
+              ]
+            },
+            "description": "Nguồn: CareTeamController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Người thân đọc hồ sơ được chia sẻ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Bệnh nền, tiền sử, dị ứng",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/medical/chronic-conditions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.environment.set(\"conditionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/chronic-conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "chronic-conditions"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bệnh nền minh họa\",\n  \"diagnosedOn\": \"2025-01-01\",\n  \"monitoring\": true,\n  \"notes\": \"Dữ liệu test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{profileId}/medical/histories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.environment.set(\"historyId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/histories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "histories"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lần khám minh họa\",\n  \"occurredOn\": \"2025-06-01\",\n  \"treatment\": \"Thông tin điều trị giả lập\",\n  \"notes\": \"Dữ liệu test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{profileId}/medical/allergies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.environment.set(\"allergyId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/allergies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "allergies"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergen\": \"Chất gây dị ứng minh họa\",\n  \"allergyType\": \"FOOD\",\n  \"manifestations\": \"Biểu hiện do người dùng khai báo\",\n  \"reportedSeverity\": \"MILD\",\n  \"notes\": \"Dữ liệu test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/medical/chronic-conditions/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/chronic-conditions/{{conditionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "chronic-conditions",
+                "{{conditionId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bệnh nền minh họa\",\n  \"diagnosedOn\": \"2025-01-01\",\n  \"monitoring\": true,\n  \"notes\": \"Dữ liệu test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/medical/histories/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/histories/{{historyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "histories",
+                "{{historyId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lần khám minh họa\",\n  \"occurredOn\": \"2025-06-01\",\n  \"treatment\": \"Thông tin điều trị giả lập\",\n  \"notes\": \"Dữ liệu test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/medical/allergies/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/allergies/{{allergyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "allergies",
+                "{{allergyId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergen\": \"Chất gây dị ứng minh họa\",\n  \"allergyType\": \"FOOD\",\n  \"manifestations\": \"Biểu hiện do người dùng khai báo\",\n  \"reportedSeverity\": \"MILD\",\n  \"notes\": \"Dữ liệu test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/chronic-conditions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/chronic-conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "chronic-conditions"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/chronic-conditions/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/chronic-conditions/{{conditionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "chronic-conditions",
+                "{{conditionId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/histories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/histories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "histories"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/histories/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/histories/{{historyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "histories",
+                "{{historyId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/allergies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/allergies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "allergies"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/allergies/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/allergies/{{allergyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "allergies",
+                "{{allergyId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Tài liệu bệnh án",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/medical/documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"documentId\", data.id); }"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"medicalFilePath\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "historyId",
+                  "value": "{{historyId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Nguồn: MedicalDocumentController. HTTP thành công dự kiến: 201.\nChọn PDF/PNG/JPG/JPEG thật, tối đa 10 MB ở trường file. Không tự đặt Content-Type multipart.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{medicalFilePath}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/documents?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: MedicalDocumentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/documents/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"documentId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalDocumentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medical/documents/{id}/download",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"documentId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/documents/{{documentId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "documents",
+                "{{documentId}}",
+                "download"
+              ]
+            },
+            "description": "Nguồn: MedicalDocumentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06. Chỉ số sức khỏe",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/health-measurements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"measurementId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements"
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"BLOOD_PRESSURE\",\n  \"value\": 120,\n  \"secondaryValue\": 80,\n  \"unit\": \"mmHg\",\n  \"measuredAt\": \"{{pastInstant}}\",\n  \"notes\": \"Chỉ số giả lập\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/health-measurements/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements/{{measurementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements",
+                "{{measurementId}}"
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"BLOOD_PRESSURE\",\n  \"value\": 120,\n  \"secondaryValue\": 80,\n  \"unit\": \"mmHg\",\n  \"measuredAt\": \"{{pastInstant}}\",\n  \"notes\": \"Chỉ số giả lập\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/health-measurements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "BLOOD_PRESSURE",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "{{rangeFrom}}",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "{{rangeTo}}",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/health-measurements/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements/{{measurementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements",
+                "{{measurementId}}"
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/health-measurements/chart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements/chart?type=BLOOD_PRESSURE&from={{rangeStart}}&to={{today}}&zoneId=Asia/Ho_Chi_Minh&bucket=DAY",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements",
+                "chart"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "BLOOD_PRESSURE"
+                },
+                {
+                  "key": "from",
+                  "value": "{{rangeStart}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{today}}"
+                },
+                {
+                  "key": "zoneId",
+                  "value": "Asia/Ho_Chi_Minh"
+                },
+                {
+                  "key": "bucket",
+                  "value": "DAY"
+                }
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo chỉ số HEART_RATE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements"
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"HEART_RATE\",\n  \"value\": 72,\n  \"secondaryValue\": null,\n  \"unit\": \"bpm\",\n  \"measuredAt\": \"{{pastInstant}}\",\n  \"notes\": \"Chỉ số giả lập\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo chỉ số TEMPERATURE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements"
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TEMPERATURE\",\n  \"value\": 36.7,\n  \"secondaryValue\": null,\n  \"unit\": \"C\",\n  \"measuredAt\": \"{{pastInstant}}\",\n  \"notes\": \"Chỉ số giả lập\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07. Nhật ký",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/diary-entries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"entryId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/diary-entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "diary-entries"
+              ]
+            },
+            "description": "Nguồn: CareDiaryController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"MEAL\",\n  \"occurredAt\": \"{{pastInstant}}\",\n  \"content\": \"Dữ liệu giả lập: đã ghi nhận bữa sáng\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/diary-entries/{entryId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/diary-entries/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "diary-entries",
+                "{{entryId}}"
+              ]
+            },
+            "description": "Nguồn: CareDiaryController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"MEAL\",\n  \"occurredAt\": \"{{pastInstant}}\",\n  \"content\": \"Dữ liệu giả lập: đã ghi nhận bữa sáng\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/diary-entries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/diary-entries?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "diary-entries"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "MEAL",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "from",
+                  "value": "{{rangeFrom}}",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "{{rangeTo}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Nguồn: CareDiaryController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/diary-entries/{entryId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/diary-entries/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "diary-entries",
+                "{{entryId}}"
+              ]
+            },
+            "description": "Nguồn: CareDiaryController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/diary-entries/daily-summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/diary-entries/daily-summary?date={{today}}&zoneId=Asia/Ho_Chi_Minh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "diary-entries",
+                "daily-summary"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{today}}"
+                },
+                {
+                  "key": "zoneId",
+                  "value": "Asia/Ho_Chi_Minh"
+                }
+              ]
+            },
+            "description": "Nguồn: CareDiaryController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08. SOS",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/sos-requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"sosId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/sos-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "sos-requests"
+              ]
+            },
+            "description": "Nguồn: SosController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"SOS giả lập phục vụ kiểm thử API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{profileId}/sos-requests/{id}/acknowledge",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/sos-requests/{{sosId}}/acknowledge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "sos-requests",
+                "{{sosId}}",
+                "acknowledge"
+              ]
+            },
+            "description": "Nguồn: SosController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/sos-requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/sos-requests?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "sos-requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: SosController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/sos-requests/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/sos-requests/{{sosId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "sos-requests",
+                "{{sosId}}"
+              ]
+            },
+            "description": "Nguồn: SosController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09. Sự cố",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/incidents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"incidentId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sự cố kiểm thử\",\n  \"type\": \"OTHER\",\n  \"description\": \"Dữ liệu giả lập phục vụ kiểm thử\",\n  \"occurredAt\": \"{{pastInstant}}\",\n  \"location\": \"Phòng khách\",\n  \"important\": true,\n  \"notes\": \"Không phải sự cố thật\",\n  \"sosId\": \"{{sosId}}\",\n  \"requestId\": \"{{incidentRequestId}}\",\n  \"source\": \"MANUAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/incidents/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sự cố kiểm thử\",\n  \"type\": \"OTHER\",\n  \"description\": \"Dữ liệu giả lập phục vụ kiểm thử\",\n  \"occurredAt\": \"{{pastInstant}}\",\n  \"location\": \"Phòng khách\",\n  \"important\": true,\n  \"notes\": \"Không phải sự cố thật\",\n  \"sosId\": \"{{sosId}}\",\n  \"requestId\": \"{{incidentRequestId}}\",\n  \"source\": \"MANUAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/incidents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "OTHER",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "{{rangeFrom}}",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "{{rangeTo}}",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/incidents/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{profileId}/incidents/{id}/acknowledge",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/acknowledge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "acknowledge"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/incidents/{id}/status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "status"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\",\n  \"result\": null,\n  \"notes\": \"Đang xử lý sự cố kiểm thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chuyển sự cố sang RESOLVED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "status"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"result\": \"Đã xử lý tình huống giả lập\",\n  \"notes\": \"Kiểm thử chuyển trạng thái\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chuyển sự cố sang CLOSED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "status"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\",\n  \"result\": null,\n  \"notes\": \"Kiểm thử chuyển trạng thái\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/incidents/{id}/history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/history?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{profileId}/incidents/{id}/evidence",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"documentId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "evidence"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"{{documentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/incidents/{id}/evidence",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"documentId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "evidence"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Nhắc thuốc",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/medication-reminders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"reminderId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-reminders"
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Thuốc mẫu (test)\",\n  \"dosage\": \"Liều giả lập theo thông tin đã khai báo\",\n  \"instructions\": \"Dữ liệu test\",\n  \"startsOn\": \"{{today}}\",\n  \"endsOn\": null,\n  \"zoneId\": \"Asia/Ho_Chi_Minh\",\n  \"frequency\": \"DAILY\",\n  \"weekdays\": [],\n  \"times\": [\n    \"{{doseTime}}\"\n  ],\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/medication-reminders/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-reminders",
+                "{{reminderId}}"
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Thuốc mẫu (test)\",\n  \"dosage\": \"Liều giả lập theo thông tin đã khai báo\",\n  \"instructions\": \"Dữ liệu test\",\n  \"startsOn\": \"{{today}}\",\n  \"endsOn\": null,\n  \"zoneId\": \"Asia/Ho_Chi_Minh\",\n  \"frequency\": \"DAILY\",\n  \"weekdays\": [],\n  \"times\": [\n    \"{{doseTime}}\"\n  ],\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medication-reminders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-reminders"
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medication-reminders/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-reminders",
+                "{{reminderId}}"
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medication-reminders/today",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-reminders/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-reminders",
+                "today"
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/medication-intakes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const row = pm.response.json().items.find(x => x.reminderId === pm.environment.get(\"reminderId\") && x.status === \"PENDING\"); if (row) pm.environment.set(\"intakeId\", row.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-intakes?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-intakes"
+              ],
+              "query": [
+                {
+                  "key": "reminderId",
+                  "value": "{{reminderId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "{{rangeFrom}}",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "{{rangeTo}}",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/medication-intakes/{id}/confirmation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"intakeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-intakes/{{intakeId}}/confirmation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-intakes",
+                "{{intakeId}}",
+                "confirmation"
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"TAKEN\",\n  \"notes\": \"Xác nhận giả lập\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11. Tái khám",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/appointments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"appointmentId\", data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments"
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentAt\": \"{{appointmentAt}}\",\n  \"zoneId\": \"Asia/Ho_Chi_Minh\",\n  \"facility\": \"Cơ sở y tế minh họa\",\n  \"specialty\": \"Chuyên khoa minh họa\",\n  \"doctor\": \"Bác sĩ minh họa\",\n  \"purpose\": \"Tái khám kiểm thử\",\n  \"notes\": \"Dữ liệu test\",\n  \"remindBeforeMinutes\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/appointments/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments/{{appointmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments",
+                "{{appointmentId}}"
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentAt\": \"{{appointmentAt}}\",\n  \"zoneId\": \"Asia/Ho_Chi_Minh\",\n  \"facility\": \"Cơ sở y tế minh họa\",\n  \"specialty\": \"Chuyên khoa minh họa\",\n  \"doctor\": \"Bác sĩ minh họa\",\n  \"purpose\": \"Tái khám kiểm thử\",\n  \"notes\": \"Dữ liệu test\",\n  \"remindBeforeMinutes\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/appointments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SCHEDULED",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "{{rangeFrom}}",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "{{rangeTo}}",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/appointments/upcoming",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments/upcoming?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments",
+                "upcoming"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/appointments/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments/{{appointmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments",
+                "{{appointmentId}}"
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/appointments/{id}/status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments/{{appointmentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments",
+                "{{appointmentId}}",
+                "status"
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/appointments/{id}/history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments/{{appointmentId}}/history?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments",
+                "{{appointmentId}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12. Thông báo",
+      "item": [
+        {
+          "name": "GET /api/v1/notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const row = pm.response.json().items.find(x => x.profileId === pm.environment.get(\"profileId\")); if (row) pm.environment.set(\"notificationId\", row.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications?unreadOnly=false&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "unreadOnly",
+                  "value": "false"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Nguồn: CareNotificationController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/notifications/{id}/read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"notificationId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            },
+            "description": "Nguồn: CareNotificationController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13. Camera (tùy chọn)",
+      "item": [
+        {
+          "name": "POST /api/v1/cameras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"cameraId\", data.id); }"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras"
+              ]
+            },
+            "description": "Nguồn: CameraController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"name\": \"Camera kiểm thử\",\n  \"streamUrl\": \"{{cameraRtspUrl}}\",\n  \"username\": \"{{cameraUsername}}\",\n  \"password\": \"{{cameraPassword}}\",\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/cameras/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}"
+              ]
+            },
+            "description": "Nguồn: CameraController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"name\": \"Camera kiểm thử\",\n  \"streamUrl\": \"{{cameraRtspUrl}}\",\n  \"username\": \"{{cameraUsername}}\",\n  \"password\": \"{{cameraPassword}}\",\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/cameras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras"
+              ],
+              "query": [
+                {
+                  "key": "profileId",
+                  "value": "{{profileId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Nguồn: CameraController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/cameras/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}"
+              ]
+            },
+            "description": "Nguồn: CameraController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/cameras/viewable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/viewable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "viewable"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/cameras/{id}/check-connection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}/check-connection",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}",
+                "check-connection"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/cameras/{id}/status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}",
+                "status"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/cameras/{id}/viewers/{userId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}/viewers/{{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}",
+                "viewers",
+                "{{memberId}}"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/cameras/{id}/stream-sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.environment.set(\"streamSessionId\", data.id); pm.environment.set(\"streamToken\", data.streamToken); }"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}/stream-sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}",
+                "stream-sessions"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 201."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/cameras/{id}/stream-sessions/{session}/hls/{file}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Stream-Token",
+                "value": "{{streamToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}/stream-sessions/{{streamSessionId}}/hls/{{hlsFile}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}",
+                "stream-sessions",
+                "{{streamSessionId}}",
+                "hls",
+                "{{hlsFile}}"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/camera-demo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/camera-demo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "camera-demo"
+              ]
+            },
+            "description": "Nguồn: CameraDemoController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/camera-demo/hls.min.js",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/camera-demo/hls.min.js",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "camera-demo",
+                "hls.min.js"
+              ]
+            },
+            "description": "Nguồn: CameraDemoController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "14. Ca và bàn giao (tùy chọn)",
+      "item": [
+        {
+          "name": "POST /api/v1/profiles/{profileId}/shifts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); pm.test(\"Có ID\", () => pm.expect(data.id).to.be.a(\"string\")); pm.environment.set(\"shiftId\", data.id); }"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": \"{{ownerId}}\",\n  \"startsAt\": \"{{shiftStart}}\",\n  \"endsAt\": \"{{shiftEnd}}\",\n  \"notes\": \"Ca kiểm thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/profiles/{profileId}/shifts/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts/{{shiftId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts",
+                "{{shiftId}}"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": \"{{ownerId}}\",\n  \"startsAt\": \"{{shiftStart}}\",\n  \"endsAt\": \"{{shiftEnd}}\",\n  \"notes\": \"Ca kiểm thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo ca đích để nhận bàn giao",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201)); if (pm.response.code === 201) pm.environment.set(\"targetShiftId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": \"{{ownerId}}\",\n  \"startsAt\": \"{{targetShiftStart}}\",\n  \"endsAt\": \"{{targetShiftEnd}}\",\n  \"notes\": \"Ca kiểm thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/shifts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts"
+              ],
+              "query": [
+                {
+                  "key": "assigneeId",
+                  "value": "{{ownerId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "from",
+                  "value": "{{rangeFrom}}",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "{{rangeTo}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/shifts/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts/{{shiftId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts",
+                "{{shiftId}}"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{profileId}/shifts/{id}/handover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts/{{shiftId}}/handover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts",
+                "{{shiftId}}",
+                "handover"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetShiftId\": \"{{targetShiftId}}\",\n  \"completedNotes\": \"Đã ghi nhật ký kiểm thử\",\n  \"pendingNotes\": \"Tiếp tục theo dõi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/profiles/{profileId}/shifts/{id}/handover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts/{{shiftId}}/handover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts",
+                "{{shiftId}}",
+                "handover"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{rangeFrom}}",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "{{rangeTo}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/profiles/{profileId}/shifts/{id}/handover/accept",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts/{{shiftId}}/handover/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts",
+                "{{shiftId}}",
+                "handover",
+                "accept"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "15. Dọn dữ liệu và đăng xuất",
+      "item": [
+        {
+          "name": "DELETE /api/v1/cameras/{id}/stream-sessions/{session}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}/stream-sessions/{{streamSessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}",
+                "stream-sessions",
+                "{{streamSessionId}}"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/cameras/{id}/viewers/{userId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}/viewers/{{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}",
+                "viewers",
+                "{{memberId}}"
+              ]
+            },
+            "description": "Nguồn: CameraStreamingController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/incidents/{id}/evidence/{documentId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"documentId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentId}}/evidence/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentId}}",
+                "evidence",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo sự cố OPEN riêng để test DELETE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201)); if (pm.response.code === 201) pm.environment.set(\"incidentDeleteId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sự cố kiểm thử\",\n  \"type\": \"OTHER\",\n  \"description\": \"Dữ liệu giả lập phục vụ kiểm thử\",\n  \"occurredAt\": \"{{pastInstant}}\",\n  \"location\": \"Phòng khách\",\n  \"important\": true,\n  \"notes\": \"Không phải sự cố thật\",\n  \"sosId\": null,\n  \"requestId\": null,\n  \"source\": \"MANUAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/incidents/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/incidents/{{incidentDeleteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "incidents",
+                "{{incidentDeleteId}}"
+              ]
+            },
+            "description": "Nguồn: IncidentController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/medical/documents/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"documentId\")) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalDocumentController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "Tạo ca riêng chưa bàn giao để test DELETE",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201)); if (pm.response.code === 201) pm.environment.set(\"disposableShiftId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": \"{{ownerId}}\",\n  \"startsAt\": \"{{disposableShiftStart}}\",\n  \"endsAt\": \"{{disposableShiftEnd}}\",\n  \"notes\": \"Ca kiểm thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/shifts/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableInstitutionalCare\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/shifts/{{disposableShiftId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "shifts",
+                "{{disposableShiftId}}"
+              ]
+            },
+            "description": "Nguồn: CareShiftController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/diary-entries/{entryId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/diary-entries/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "diary-entries",
+                "{{entryId}}"
+              ]
+            },
+            "description": "Nguồn: CareDiaryController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/health-measurements/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/health-measurements/{{measurementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "health-measurements",
+                "{{measurementId}}"
+              ]
+            },
+            "description": "Nguồn: MeasurementController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/medical/chronic-conditions/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/chronic-conditions/{{conditionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "chronic-conditions",
+                "{{conditionId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/medical/histories/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/histories/{{historyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "histories",
+                "{{historyId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/medical/allergies/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medical/allergies/{{allergyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medical",
+                "allergies",
+                "{{allergyId}}"
+              ]
+            },
+            "description": "Nguồn: MedicalController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{id}/address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "address"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{id}/emergency-contacts/{contactId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/emergency-contacts/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "emergency-contacts",
+                "{{contactId}}"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/appointments/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/appointments/{{appointmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "appointments",
+                "{{appointmentId}}"
+              ]
+            },
+            "description": "Nguồn: AppointmentController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/medication-reminders/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/medication-reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "medication-reminders",
+                "{{reminderId}}"
+              ]
+            },
+            "description": "Nguồn: MedicationController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/cameras/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"enableCamera\") !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cameras/{{cameraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cameras",
+                "{{cameraId}}"
+              ]
+            },
+            "description": "Nguồn: CameraController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{profileId}/caregivers/{userId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}/caregivers/{{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}",
+                "caregivers",
+                "{{memberId}}"
+              ]
+            },
+            "description": "Nguồn: CareTeamController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/profiles/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profiles/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profiles",
+                "{{profileId}}"
+              ]
+            },
+            "description": "Nguồn: ProfileController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng xuất người thân kiểm thử",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "if (pm.response.code === 204) pm.environment.unset(\"memberToken\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Nguồn: AuthController. HTTP thành công dự kiến: 204.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "if (pm.response.code === 204) pm.environment.unset(\"ownerToken\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Nguồn: AuthController. HTTP thành công dự kiến: 204."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

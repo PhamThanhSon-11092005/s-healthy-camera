@@ -1,0 +1,129 @@
+# Backend hien co cho gia dinh theo doi nguoi than lon tuoi.
+# Day la test luu cau hinh, chua co video/AI/benh an/chi so/nhac lich/push.
+# Luong chia se giua hai nguoi than: family-workflows.http.
+@baseUrl = http://localhost:8080/api/v1
+@email = son.demo@example.com
+@password = DemoPassword123!
+
+### 1. Register (run once; repeating returns 409)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Pham Thanh Son",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 2. Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### 3. Current account
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Create care profile
+POST {{baseUrl}}/profiles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Nguyen Van A",
+  "dateOfBirth": "1955-06-15",
+  "ageGroup": "ELDERLY",
+  "gender": "MALE",
+  "medicalNotes": "Thong tin do gia dinh khai bao"
+}
+
+> {% client.global.set("profileId", response.body.id); %}
+
+### 5. Monitoring address
+PUT {{baseUrl}}/profiles/{{profileId}}/address
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "addressLine": "12 Duong A, phong khach",
+  "ward": "Phuong A",
+  "province": "TP Ho Chi Minh",
+  "countryCode": "VN",
+  "latitude": 10.762622,
+  "longitude": 106.660172
+}
+
+### 6. Emergency contact (illustration only; no call is made)
+POST {{baseUrl}}/profiles/{{profileId}}/emergency-contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Nguyen Thi B",
+  "phone": "+84901234567",
+  "relationship": "Con gai",
+  "priority": 1
+}
+
+> {% client.global.set("contactId", response.body.id); %}
+
+### 7. Register camera (replace with your permitted RTSP source)
+POST {{baseUrl}}/cameras
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "profileId": "{{profileId}}",
+  "name": "Camera phong khach",
+  "streamUrl": "rtsp://192.168.1.50:554/stream1",
+  "username": "demo-camera-user",
+  "password": "demo-camera-password",
+  "enabled": true
+}
+
+> {% client.global.set("cameraId", response.body.id); %}
+
+### 8. Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+
+### 9. Old token must return 401
+GET {{baseUrl}}/profiles
+Authorization: Bearer {{token}}
+
+### 10. Login again
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### 11. Saved profiles
+GET {{baseUrl}}/profiles
+Authorization: Bearer {{token}}
+
+### 12. Saved address
+GET {{baseUrl}}/profiles/{{profileId}}/address
+Authorization: Bearer {{token}}
+
+### 13. Saved contacts
+GET {{baseUrl}}/profiles/{{profileId}}/emergency-contacts
+Authorization: Bearer {{token}}
+
+### 14. Saved cameras (no credentials returned)
+GET {{baseUrl}}/cameras?profileId={{profileId}}
+Authorization: Bearer {{token}}
+
+### 15. Camera metadata
+GET {{baseUrl}}/cameras/{{cameraId}}
+Authorization: Bearer {{token}}

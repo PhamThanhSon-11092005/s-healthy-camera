@@ -1,0 +1,974 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "controller": "AuthController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "RegisterRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "controller": "AuthController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "LoginRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "controller": "AuthController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "controller": "AuthController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cameras",
+    "controller": "CameraController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/cameras",
+    "controller": "CameraController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "CameraRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cameras/{id}",
+    "controller": "CameraController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/cameras/{id}",
+    "controller": "CameraController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "CameraRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/cameras/{id}",
+    "controller": "CameraController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/camera-demo",
+    "controller": "CameraDemoController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/camera-demo/hls.min.js",
+    "controller": "CameraDemoController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cameras/viewable",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cameras/{id}/status",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/cameras/{id}/check-connection",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/cameras/{id}/viewers/{userId}",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/cameras/{id}/viewers/{userId}",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/cameras/{id}/stream-sessions",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 201,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/cameras/{id}/stream-sessions/{session}",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/cameras/{id}/stream-sessions/{session}/hls/{file}",
+    "controller": "CameraStreamingController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/diary-entries",
+    "controller": "CareDiaryController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/diary-entries",
+    "controller": "CareDiaryController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "EntryRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/diary-entries/{entryId}",
+    "controller": "CareDiaryController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/diary-entries/{entryId}",
+    "controller": "CareDiaryController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "EntryRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/diary-entries/{entryId}",
+    "controller": "CareDiaryController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/diary-entries/daily-summary",
+    "controller": "CareDiaryController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/incidents",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "Request",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/incidents",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "Request",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}/acknowledge",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}/status",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "StatusRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}/history",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}/evidence",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}/evidence",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "EvidenceRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/incidents/{id}/evidence/{documentId}",
+    "controller": "IncidentController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/health-measurements",
+    "controller": "MeasurementController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/health-measurements/{id}",
+    "controller": "MeasurementController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/health-measurements",
+    "controller": "MeasurementController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "Request",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/health-measurements/{id}",
+    "controller": "MeasurementController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "Request",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/health-measurements/{id}",
+    "controller": "MeasurementController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/health-measurements/chart",
+    "controller": "MeasurementController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/chronic-conditions",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/chronic-conditions/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/medical/chronic-conditions",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "ChronicConditionRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/medical/chronic-conditions/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "ChronicConditionRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/medical/chronic-conditions/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/histories",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/histories/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/medical/histories",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "MedicalHistoryRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/medical/histories/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "MedicalHistoryRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/medical/histories/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/allergies",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/allergies/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/medical/allergies",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "MedicalAllergyRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/medical/allergies/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "MedicalAllergyRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/medical/allergies/{id}",
+    "controller": "MedicalController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/medical/documents",
+    "controller": "MedicalDocumentController",
+    "expectedSuccessStatus": 201,
+    "requestBody": null,
+    "contentType": "multipart/form-data",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/documents",
+    "controller": "MedicalDocumentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/documents/{id}",
+    "controller": "MedicalDocumentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medical/documents/{id}/download",
+    "controller": "MedicalDocumentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/medical/documents/{id}",
+    "controller": "MedicalDocumentController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "controller": "CareNotificationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/notifications/{id}/read",
+    "controller": "CareNotificationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "ProfileRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{id}",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{id}",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "ProfileRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{id}",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{id}/address",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{id}/address",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "AddressRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{id}/address",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{id}/emergency-contacts",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{id}/emergency-contacts",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "ContactRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{id}/emergency-contacts/{contactId}",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "ContactRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{id}/emergency-contacts/{contactId}",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{id}/emergency-contacts/{contactId}",
+    "controller": "ProfileController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/appointments",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "AppointmentRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/appointments",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/appointments/upcoming",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/appointments/{id}",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/appointments/{id}",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "AppointmentRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/appointments/{id}/status",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "StatusBody",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/appointments/{id}",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/appointments/{id}/history",
+    "controller": "AppointmentController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medication-reminders",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medication-reminders/{id}",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/medication-reminders",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "MedicationRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/medication-reminders/{id}",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "MedicationRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/medication-reminders/{id}",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medication-reminders/today",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/medication-intakes",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/medication-intakes/{id}/confirmation",
+    "controller": "MedicationController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "IntakeRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/caregivers",
+    "controller": "CareTeamController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/caregivers",
+    "controller": "CareTeamController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "AddCaregiverRequest",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/caregivers/{userId}",
+    "controller": "CareTeamController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/shifts",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/shifts",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "ShiftRequest",
+    "contentType": "application/json",
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/shifts/{id}",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/profiles/{profileId}/shifts/{id}",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 200,
+    "requestBody": "ShiftRequest",
+    "contentType": "application/json",
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/profiles/{profileId}/shifts/{id}",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 204,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/shifts/{id}/handover",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/shifts/{id}/handover",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "HandoverRequest",
+    "contentType": "application/json",
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/shifts/{id}/handover/accept",
+    "controller": "CareShiftController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": "app.features.institutional-care-enabled=true"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/sos-requests",
+    "controller": "SosController",
+    "expectedSuccessStatus": 201,
+    "requestBody": "SosRequestBody",
+    "contentType": "application/json",
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/sos-requests",
+    "controller": "SosController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/profiles/{profileId}/sos-requests/{id}",
+    "controller": "SosController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/profiles/{profileId}/sos-requests/{id}/acknowledge",
+    "controller": "SosController",
+    "expectedSuccessStatus": 200,
+    "requestBody": null,
+    "contentType": null,
+    "optionalFeature": null
+  }
+]
