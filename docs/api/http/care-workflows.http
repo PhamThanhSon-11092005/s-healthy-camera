@@ -1,0 +1,161 @@
+# Request cu cho backend hien tai, giu de tham chieu ky thuat.
+# Ban gia dinh uu tien family-workflows.http, khong can phan ca/ban giao.
+# Buoc 17-23 la module cu danh cho mo rong benh vien/vien duong lao sau.
+# Buoc 17-23 can app.features.institutional-care-enabled=true va khoi dong lai.
+# Mac dinh false: API ca/ban giao khong dang ky, request da xac thuc tra 404.
+@baseUrl = http://localhost:8080/api/v1
+@ownerEmail = care.owner@example.com
+@helperEmail = care.helper@example.com
+@password = DemoPassword123!
+
+### 1. Register owner (repeat returns 409; continue to login)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{"fullName":"Chu ho so","email":"{{ownerEmail}}","password":"{{password}}"}
+
+### 2. Register caregiver
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{"fullName":"Nguoi cham soc","email":"{{helperEmail}}","password":"{{password}}"}
+
+### 3. Login owner
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"{{ownerEmail}}","password":"{{password}}"}
+
+> {% client.global.set("ownerToken", response.body.accessToken); client.global.set("ownerId", response.body.user.id); %}
+
+### 4. Login caregiver
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"{{helperEmail}}","password":"{{password}}"}
+
+> {% client.global.set("helperToken", response.body.accessToken); client.global.set("helperId", response.body.user.id); %}
+
+### 5. Create profile
+POST {{baseUrl}}/profiles
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"fullName":"Nguyen Van A","dateOfBirth":"1955-01-01","ageGroup":"ELDERLY","gender":"MALE"}
+
+> {% client.global.set("careProfileId", response.body.id); %}
+
+### 6. Share profile with the registered caregiver
+POST {{baseUrl}}/profiles/{{careProfileId}}/caregivers
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"email":"{{helperEmail}}"}
+
+### 7. Caregiver sees shared profile
+GET {{baseUrl}}/profiles
+Authorization: Bearer {{helperToken}}
+
+### 8. Care team
+GET {{baseUrl}}/profiles/{{careProfileId}}/caregivers
+Authorization: Bearer {{helperToken}}
+
+### 9. Caregiver adds diary entry (use a past timestamp)
+POST {{baseUrl}}/profiles/{{careProfileId}}/diary-entries
+Authorization: Bearer {{helperToken}}
+Content-Type: application/json
+
+{"category":"MEAL","occurredAt":"2026-01-01T01:00:00Z","content":"An sang du, uong nuoc day du."}
+
+> {% client.global.set("diaryEntryId", response.body.id); %}
+
+### 10. Filter diary history
+GET {{baseUrl}}/profiles/{{careProfileId}}/diary-entries?category=MEAL&from=2026-01-01T00:00:00Z&to=2026-01-02T00:00:00Z&page=0&size=20
+Authorization: Bearer {{ownerToken}}
+
+### 11. Update diary
+PUT {{baseUrl}}/profiles/{{careProfileId}}/diary-entries/{{diaryEntryId}}
+Authorization: Bearer {{helperToken}}
+Content-Type: application/json
+
+{"category":"MEAL","occurredAt":"2026-01-01T01:00:00Z","content":"An sang du, da cap nhat luong nuoc uong."}
+
+### 12. Owner requests support
+POST {{baseUrl}}/profiles/{{careProfileId}}/sos-requests
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"message":"Can nguoi ho tro tai phong khach."}
+
+> {% client.global.set("sosId", response.body.id); %}
+
+### 13. Caregiver reads notifications
+GET {{baseUrl}}/notifications?unreadOnly=true&page=0&size=20
+Authorization: Bearer {{helperToken}}
+
+> {% if (response.body.items.length > 0) client.global.set("careNotificationId", response.body.items[0].id); %}
+
+### 14. Mark notification read
+PUT {{baseUrl}}/notifications/{{careNotificationId}}/read
+Authorization: Bearer {{helperToken}}
+
+### 15. Caregiver acknowledges SOS
+POST {{baseUrl}}/profiles/{{careProfileId}}/sos-requests/{{sosId}}/acknowledge
+Authorization: Bearer {{helperToken}}
+
+### 16. Confirm acknowledged requests
+GET {{baseUrl}}/profiles/{{careProfileId}}/sos-requests?status=ACKNOWLEDGED
+Authorization: Bearer {{ownerToken}}
+
+### 17. OPTIONAL institutional extension: create source shift assigned to owner
+POST {{baseUrl}}/profiles/{{careProfileId}}/shifts
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"assigneeId":"{{ownerId}}","startsAt":"2026-01-01T00:00:00Z","endsAt":"2026-01-01T08:00:00Z","notes":"Ca sang"}
+
+> {% client.global.set("sourceShiftId", response.body.id); %}
+
+### 18. Create next shift assigned to caregiver
+POST {{baseUrl}}/profiles/{{careProfileId}}/shifts
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"assigneeId":"{{helperId}}","startsAt":"2026-01-01T08:00:00Z","endsAt":"2026-01-01T16:00:00Z","notes":"Ca chieu"}
+
+> {% client.global.set("targetShiftId", response.body.id); %}
+
+### 19. Caregiver views assignments
+GET {{baseUrl}}/profiles/{{careProfileId}}/shifts?assigneeId={{helperId}}&page=0&size=20
+Authorization: Bearer {{helperToken}}
+
+### 20. Owner submits handover as assigned source caregiver
+POST {{baseUrl}}/profiles/{{careProfileId}}/shifts/{{sourceShiftId}}/handover
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{"targetShiftId":"{{targetShiftId}}","completedNotes":"Da ho tro an sang va ghi nhat ky.","pendingNotes":"Ca sau tiep tuc theo doi giac ngu."}
+
+### 21. Incoming caregiver reads handover
+GET {{baseUrl}}/profiles/{{careProfileId}}/shifts/{{sourceShiftId}}/handover
+Authorization: Bearer {{helperToken}}
+
+### 22. Incoming caregiver accepts handover
+POST {{baseUrl}}/profiles/{{careProfileId}}/shifts/{{sourceShiftId}}/handover/accept
+Authorization: Bearer {{helperToken}}
+
+### 23. Owner sees acceptance notification
+GET {{baseUrl}}/notifications?unreadOnly=true
+Authorization: Bearer {{ownerToken}}
+
+### 24. Delete diary entry
+DELETE {{baseUrl}}/profiles/{{careProfileId}}/diary-entries/{{diaryEntryId}}
+Authorization: Bearer {{ownerToken}}
+
+### 25. Revoke caregiver after finished shifts and accepted handover
+DELETE {{baseUrl}}/profiles/{{careProfileId}}/caregivers/{{helperId}}
+Authorization: Bearer {{ownerToken}}
+
+### 26. Revoked caregiver now receives 404
+GET {{baseUrl}}/profiles/{{careProfileId}}/diary-entries
+Authorization: Bearer {{helperToken}}

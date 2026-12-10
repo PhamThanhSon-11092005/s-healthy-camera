@@ -1,0 +1,15 @@
+package com.app_theo_doi_suc_khoe.reminder;
+import jakarta.validation.constraints.*;import java.time.*;import java.util.*;
+public final class ReminderDtos {
+ public enum Frequency {DAILY,WEEKLY} public enum IntakeStatus {PENDING,TAKEN,SKIPPED,NOT_TAKEN} public enum AppointmentStatus {SCHEDULED,CANCELLED,COMPLETED}
+ public record MedicationRequest(@NotBlank @Size(max=160) String medicineName,@NotBlank @Size(max=300) String dosage,@Size(max=2000) String instructions,
+ @NotNull LocalDate startsOn,LocalDate endsOn,@NotBlank @Size(max=80) String zoneId,@NotNull Frequency frequency,Set<DayOfWeek> weekdays,
+ @NotEmpty @Size(max=12) List<@NotNull LocalTime> times,@NotNull Boolean enabled){@Override public String toString(){return "MedicationRequest[redacted]";}}
+ public record MedicationResponse(UUID id,UUID profileId,String medicineName,String dosage,String instructions,LocalDate startsOn,LocalDate endsOn,String zoneId,String frequency,Set<DayOfWeek> weekdays,List<LocalTime> times,boolean enabled,UUID recordedBy,Instant createdAt,Instant updatedAt){}
+ public record IntakeRequest(@NotNull IntakeStatus status,@Size(max=2000) String notes){@Override public String toString(){return "IntakeRequest[redacted]";}}
+ public record IntakeResponse(UUID id,UUID reminderId,UUID profileId,String medicineName,String dosage,Instant scheduledAt,String status,UUID confirmedBy,Instant confirmedAt,String notes){static IntakeResponse from(MedicationIntake e){return new IntakeResponse(e.getId(),e.getReminderId(),e.getProfileId(),e.getMedicineName(),e.getDosage(),e.getScheduledAt(),e.getStatus(),e.getConfirmedBy(),e.getConfirmedAt(),e.getNotes());}}
+ public record TodayDose(UUID reminderId,String medicineName,String dosage,String zoneId,Instant scheduledAt,UUID intakeId,String status){}
+ public record AppointmentRequest(@NotNull Instant appointmentAt,@NotBlank @Size(max=80) String zoneId,@NotBlank @Size(max=200) String facility,@Size(max=160) String specialty,@Size(max=160) String doctor,@NotBlank @Size(max=2000) String purpose,@Size(max=2000) String notes,@Min(0) @Max(10080) int remindBeforeMinutes){@Override public String toString(){return "AppointmentRequest[redacted]";}}
+ public record AppointmentResponse(UUID id,UUID profileId,Instant appointmentAt,String zoneId,String facility,String specialty,String doctor,String purpose,String notes,int remindBeforeMinutes,Instant reminderAt,Instant reminderSentAt,String status,UUID recordedBy,Instant createdAt,Instant updatedAt){static AppointmentResponse from(MedicalAppointment e){return new AppointmentResponse(e.getId(),e.getProfileId(),e.getAppointmentAt(),e.getZoneId(),e.getFacility(),e.getSpecialty(),e.getDoctor(),e.getPurpose(),e.getNotes(),e.getRemindBeforeMinutes(),e.getReminderAt(),e.getReminderSentAt(),e.getStatus(),e.getRecordedBy(),e.getCreatedAt(),e.getUpdatedAt());}}
+ public record AppointmentEventResponse(UUID actorId,String action,String notes,Instant createdAt){static AppointmentEventResponse from(AppointmentEvent e){return new AppointmentEventResponse(e.getActorId(),e.getAction(),e.getNotes(),e.getCreatedAt());}}
+}

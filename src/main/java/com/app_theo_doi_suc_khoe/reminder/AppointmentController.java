@@ -1,0 +1,15 @@
+package com.app_theo_doi_suc_khoe.reminder;
+import com.app_theo_doi_suc_khoe.auth.AccountPrincipal;import com.app_theo_doi_suc_khoe.common.HistoryPage;import lombok.RequiredArgsConstructor;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import java.time.*;import java.util.*;import org.springframework.web.bind.annotation.*;import org.springframework.http.*;import org.springframework.security.core.annotation.AuthenticationPrincipal;import io.swagger.v3.oas.annotations.tags.Tag;import static com.app_theo_doi_suc_khoe.reminder.ReminderDtos.*;
+@RestController @RequiredArgsConstructor @Tag(name="Tái khám") @RequestMapping("/api/v1/profiles/{profileId}/appointments")
+public class AppointmentController {
+ private final AppointmentService service;private final Clock clock;
+ public record StatusBody(@NotNull AppointmentStatus status){}
+ @PostMapping @ResponseStatus(HttpStatus.CREATED) AppointmentResponse create(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@Valid @RequestBody AppointmentRequest b){return service.save(u.userId(),profileId,null,b);}
+ @GetMapping HistoryPage<AppointmentResponse> list(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@RequestParam(required=false) AppointmentStatus status,@RequestParam(required=false) Instant from,@RequestParam(required=false) Instant to,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return service.list(u.userId(),profileId,status,from,to,page,size);}
+ @GetMapping("/upcoming") HistoryPage<AppointmentResponse> upcoming(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return service.list(u.userId(),profileId,AppointmentStatus.SCHEDULED,clock.instant(),null,page,size);}
+ @GetMapping("/{id}") AppointmentResponse get(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@PathVariable UUID id){return service.get(u.userId(),profileId,id);}
+ @PutMapping("/{id}") AppointmentResponse update(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@PathVariable UUID id,@Valid @RequestBody AppointmentRequest b){return service.save(u.userId(),profileId,id,b);}
+ @PutMapping("/{id}/status") AppointmentResponse status(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@PathVariable UUID id,@Valid @RequestBody StatusBody b){return service.status(u.userId(),profileId,id,b.status());}
+ @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void cancel(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@PathVariable UUID id){service.status(u.userId(),profileId,id,AppointmentStatus.CANCELLED);}
+ @GetMapping("/{id}/history") HistoryPage<AppointmentEventResponse> history(@AuthenticationPrincipal AccountPrincipal u,@PathVariable UUID profileId,@PathVariable UUID id,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return service.history(u.userId(),profileId,id,page,size);}
+}

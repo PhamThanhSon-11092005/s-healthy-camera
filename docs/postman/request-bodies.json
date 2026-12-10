@@ -1,0 +1,199 @@
+{
+  "description": "Các body JSON mẫu theo DTO; chuỗi {{...}} là biến Postman, cần thay bằng giá trị thật nếu dán vào Swagger. Các request không nhận body và multipart xem collection/README.",
+  "payloads": {
+    "RegisterRequest": {
+      "fullName": "Nguyễn Văn An (test)",
+      "email": "{{ownerEmail}}",
+      "password": "{{password}}"
+    },
+    "LoginRequest": {
+      "email": "{{ownerEmail}}",
+      "password": "{{password}}"
+    },
+    "ProfileRequest": {
+      "fullName": "Nguyễn Thị Mai (dữ liệu test)",
+      "dateOfBirth": "1955-05-15",
+      "ageGroup": "ELDERLY",
+      "gender": "FEMALE",
+      "medicalNotes": "Hồ sơ giả lập để kiểm thử API"
+    },
+    "AddressRequest": {
+      "addressLine": "123 Đường Mẫu",
+      "ward": "Phường Minh Họa",
+      "province": "Thành phố Hồ Chí Minh",
+      "countryCode": "VN",
+      "latitude": 10.7769,
+      "longitude": 106.7009
+    },
+    "ContactRequest": {
+      "fullName": "Nguyễn Văn An",
+      "phone": "0901234567",
+      "relationship": "Con",
+      "priority": 1
+    },
+    "CameraRequest": {
+      "profileId": "{{profileId}}",
+      "name": "Camera kiểm thử",
+      "streamUrl": "{{cameraRtspUrl}}",
+      "username": "{{cameraUsername}}",
+      "password": "{{cameraPassword}}",
+      "enabled": true
+    },
+    "EntryRequest": {
+      "category": "MEAL",
+      "occurredAt": "{{pastInstant}}",
+      "content": "Dữ liệu giả lập: đã ghi nhận bữa sáng"
+    },
+    "IncidentRequest": {
+      "title": "Sự cố kiểm thử",
+      "type": "OTHER",
+      "description": "Dữ liệu giả lập phục vụ kiểm thử",
+      "occurredAt": "{{pastInstant}}",
+      "location": "Phòng khách",
+      "important": true,
+      "notes": "Không phải sự cố thật",
+      "sosId": "{{sosId}}",
+      "requestId": "{{incidentRequestId}}",
+      "source": "MANUAL"
+    },
+    "StatusRequest": {
+      "status": "IN_PROGRESS",
+      "result": null,
+      "notes": "Đang xử lý sự cố kiểm thử"
+    },
+    "EvidenceRequest": {
+      "documentId": "{{documentId}}"
+    },
+    "MeasurementRequest": {
+      "type": "BLOOD_PRESSURE",
+      "value": 120,
+      "secondaryValue": 80,
+      "unit": "mmHg",
+      "measuredAt": "{{pastInstant}}",
+      "notes": "Chỉ số giả lập"
+    },
+    "ChronicConditionRequest": {
+      "name": "Bệnh nền minh họa",
+      "diagnosedOn": "2025-01-01",
+      "monitoring": true,
+      "notes": "Dữ liệu test"
+    },
+    "MedicalHistoryRequest": {
+      "name": "Lần khám minh họa",
+      "occurredOn": "2025-06-01",
+      "treatment": "Thông tin điều trị giả lập",
+      "notes": "Dữ liệu test"
+    },
+    "MedicalAllergyRequest": {
+      "allergen": "Chất gây dị ứng minh họa",
+      "allergyType": "FOOD",
+      "manifestations": "Biểu hiện do người dùng khai báo",
+      "reportedSeverity": "MILD",
+      "notes": "Dữ liệu test"
+    },
+    "MedicationRequest": {
+      "medicineName": "Thuốc mẫu (test)",
+      "dosage": "Liều giả lập theo thông tin đã khai báo",
+      "instructions": "Dữ liệu test",
+      "startsOn": "{{today}}",
+      "endsOn": null,
+      "zoneId": "Asia/Ho_Chi_Minh",
+      "frequency": "DAILY",
+      "weekdays": [],
+      "times": [
+        "{{doseTime}}"
+      ],
+      "enabled": true
+    },
+    "IntakeRequest": {
+      "status": "TAKEN",
+      "notes": "Xác nhận giả lập"
+    },
+    "AppointmentRequest": {
+      "appointmentAt": "{{appointmentAt}}",
+      "zoneId": "Asia/Ho_Chi_Minh",
+      "facility": "Cơ sở y tế minh họa",
+      "specialty": "Chuyên khoa minh họa",
+      "doctor": "Bác sĩ minh họa",
+      "purpose": "Tái khám kiểm thử",
+      "notes": "Dữ liệu test",
+      "remindBeforeMinutes": 60
+    },
+    "StatusBody": {
+      "status": "CANCELLED"
+    },
+    "AddCaregiverRequest": {
+      "email": "{{memberEmail}}"
+    },
+    "ShiftRequest": {
+      "assigneeId": "{{ownerId}}",
+      "startsAt": "{{shiftStart}}",
+      "endsAt": "{{shiftEnd}}",
+      "notes": "Ca kiểm thử"
+    },
+    "HandoverRequest": {
+      "targetShiftId": "{{targetShiftId}}",
+      "completedNotes": "Đã ghi nhật ký kiểm thử",
+      "pendingNotes": "Tiếp tục theo dõi"
+    },
+    "SosRequestBody": {
+      "message": "SOS giả lập phục vụ kiểm thử API"
+    },
+    "MeasurementHeartRate": {
+      "type": "HEART_RATE",
+      "value": 72,
+      "secondaryValue": null,
+      "unit": "bpm",
+      "measuredAt": "{{pastInstant}}",
+      "notes": "Chỉ số giả lập"
+    },
+    "MeasurementTemperature": {
+      "type": "TEMPERATURE",
+      "value": 36.7,
+      "secondaryValue": null,
+      "unit": "C",
+      "measuredAt": "{{pastInstant}}",
+      "notes": "Chỉ số giả lập"
+    },
+    "MedicationWeekly": {
+      "medicineName": "Thuốc mẫu (test)",
+      "dosage": "Liều giả lập theo thông tin đã khai báo",
+      "instructions": "Dữ liệu test",
+      "startsOn": "{{today}}",
+      "endsOn": null,
+      "zoneId": "Asia/Ho_Chi_Minh",
+      "frequency": "WEEKLY",
+      "weekdays": [
+        "MONDAY",
+        "WEDNESDAY",
+        "FRIDAY"
+      ],
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "enabled": true
+    },
+    "IncidentResolved": {
+      "status": "RESOLVED",
+      "result": "Đã xử lý sự cố giả lập",
+      "notes": "Kết quả kiểm thử"
+    },
+    "IncidentClosed": {
+      "status": "CLOSED",
+      "result": null,
+      "notes": "Đóng sự cố kiểm thử"
+    },
+    "IntakeSkipped": {
+      "status": "SKIPPED",
+      "notes": "Bỏ qua theo khai báo kiểm thử"
+    },
+    "IntakeNotTaken": {
+      "status": "NOT_TAKEN",
+      "notes": "Chưa uống theo khai báo kiểm thử"
+    },
+    "AppointmentCompleted": {
+      "status": "COMPLETED"
+    }
+  }
+}

@@ -1,0 +1,209 @@
+<section id="sh-camera-review" aria-label="Bản xem trước camera và cảnh báo S-Healthy">
+  <header class="sh-header">
+    <div class="sh-brand"><span class="sh-logo" aria-hidden="true"><i data-lucide="heart-pulse"></i></span> S-Healthy</div>
+    <span class="sh-tag">Bản xem trước · dữ liệu mẫu</span>
+  </header>
+  <div class="sh-body">
+    <div class="sh-title"><h2>Camera và cảnh báo</h2><label>Camera <select id="sh-source"><option value="live">Phòng khách</option><option value="offline">Hành lang · mất kết nối</option></select></label></div>
+    <div class="sh-layout">
+      <section class="sh-feed" aria-labelledby="sh-feed-title">
+        <div class="sh-panel-head"><h3 id="sh-feed-title">Phòng khách</h3><span class="sh-tag sh-live" id="sh-source-status">● Đang phát</span></div>
+        <div class="sh-screen">
+          <div class="sh-room" id="sh-room" aria-hidden="true"><div class="sh-window"></div><div class="sh-couch"></div><div class="sh-rug"></div><div class="sh-person"><span></span></div><div class="sh-face" id="sh-face-box"></div><canvas id="sh-pose"></canvas></div>
+          <span class="sh-video-label" id="sh-video-label">Trực tiếp · minh họa</span>
+          <div class="sh-no-video" id="sh-no-video" hidden><i data-lucide="video-off" aria-hidden="true"></i><strong>Camera mất kết nối</strong><span>Lần cuối có hình lúc 09:42</span></div>
+        </div>
+        <div class="sh-toolbar">
+          <label><input type="checkbox" id="sh-faces" checked> Khuôn mặt</label>
+          <label><input type="checkbox" id="sh-body" checked> Điểm cơ thể</label>
+          <button type="button" id="sh-play">Dừng xem</button>
+        </div>
+        <div class="sh-feed-status" aria-live="polite"><div><span>Giám sát nền</span><strong id="sh-worker">Đang phân tích</strong></div><div><span>Khuôn mặt hiện tại</span><strong id="sh-identity">Bà Lan · đã nhận diện</strong></div></div>
+      </section>
+      <section class="sh-event" aria-labelledby="sh-event-title">
+        <div class="sh-panel-head"><span class="sh-tag sh-warning"><i data-lucide="triangle-alert" aria-hidden="true"></i> Cảnh báo AI</span><span class="sh-tag" id="sh-state" aria-live="polite">Chờ tiếp nhận</span></div>
+        <h3 id="sh-event-title">Nghi ngờ té ngã</h3>
+        <p class="sh-meta">09:41:32 · Camera Phòng khách</p>
+        <p class="sh-event-person"><span>Người trong cảnh báo</span><strong>Chưa xác định</strong></p>
+        <div class="sh-actions"><button type="button" class="sh-primary" id="sh-accept">Tiếp nhận</button><button type="button" id="sh-open-live">Mở camera này</button></div>
+        <form id="sh-result" hidden>
+          <label for="sh-note">Kết quả kiểm tra thực tế</label>
+          <textarea id="sh-note" maxlength="1000" required placeholder="Ví dụ: Đã liên hệ và xác minh tình trạng."></textarea>
+          <button class="sh-primary" type="submit">Lưu kết quả</button>
+        </form>
+        <p class="sh-saved" id="sh-saved" aria-live="polite" hidden></p>
+        <details class="sh-evidence">
+          <summary>Biểu đồ tín hiệu</summary>
+          <label class="sh-episode">Diễn biến <select id="sh-episode"><option value="fall">Nghi ngờ té ngã</option><option value="still">Nằm bất động · 09:41:44</option></select></label>
+          <div class="sh-times"><span>−4 giây</span><span>0 giây · AI phát hiện</span></div>
+          <span id="sh-color-probe" hidden></span>
+          <div class="sh-series" aria-label="Ba tín hiệu quanh thời điểm phát hiện">
+            <div><span>Vị trí hông <strong id="sh-hip"></strong></span><canvas data-signal="0" aria-hidden="true"></canvas></div>
+            <div><span>Góc thân <strong id="sh-angle"></strong></span><canvas data-signal="1" aria-hidden="true"></canvas></div>
+            <div><span>Chuyển động <strong id="sh-motion"></strong></span><canvas data-signal="2" aria-hidden="true"></canvas></div>
+          </div>
+          <label class="sh-slider">Mốc đang xem <output id="sh-time" for="sh-range">0 giây</output><input id="sh-range" type="range" min="0" max="8" value="8"></label>
+        </details>
+      </section>
+    </div>
+  </div>
+</section>
+<style>
+  #sh-camera-review { color-scheme:light dark; --ink:light-dark(#163229,#e5f3ed); --soft:light-dark(#496359,#b0c7bc); --paper:light-dark(#f1f7f4,#15241e); --panel:light-dark(#fff,#1d3028); --edge:light-dark(#cdded5,#42584d); --green:light-dark(#185746,#a4e0c3); --green-text:light-dark(#fff,#163229); --quiet:light-dark(#e5f2e9,#294638); --warn:light-dark(#854311,#ffcb99); --warnbg:light-dark(#fff1df,#4d3320); --line:light-dark(#aa3e24,#ffae91); box-sizing:border-box; color:var(--ink); background:var(--paper); border:1px solid var(--edge); border-radius:21px; overflow:hidden; font:400 15px/1.45 system-ui,sans-serif; }
+  #sh-camera-review *, #sh-camera-review *::before, #sh-camera-review *::after { box-sizing:border-box; }
+  #sh-camera-review [hidden] { display:none !important; }
+  #sh-camera-review h2, #sh-camera-review h3, #sh-camera-review p { margin:0; }
+  #sh-camera-review h2 { font-size:clamp(22px,3vw,30px); letter-spacing:-.035em; }
+  #sh-camera-review h3 { font-size:19px; letter-spacing:-.025em; }
+  #sh-camera-review .sh-header, #sh-camera-review .sh-title, #sh-camera-review .sh-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  #sh-camera-review .sh-header { padding:13px clamp(14px,3vw,26px); border-bottom:1px solid var(--edge); background:var(--panel); }
+  #sh-camera-review .sh-brand, #sh-camera-review .sh-tag { display:inline-flex; align-items:center; gap:7px; }
+  #sh-camera-review .sh-brand { font-weight:700; font-size:18px; }
+  #sh-camera-review .sh-logo { display:grid; place-items:center; width:33px; height:33px; border-radius:10px; color:var(--green-text); background:var(--green); }
+  #sh-camera-review .sh-tag { padding:4px 9px; border-radius:7px; background:var(--quiet); color:var(--ink); font-size:12px; font-weight:650; }
+  #sh-camera-review .sh-warning { color:var(--warn); background:var(--warnbg); }
+  #sh-camera-review .sh-body { padding:clamp(12px,2.7vw,25px); }
+  #sh-camera-review .sh-title { margin-bottom:16px; }
+  #sh-camera-review .sh-title label { display:flex; align-items:center; gap:8px; color:var(--soft); flex-wrap:wrap; }
+  #sh-camera-review .sh-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; align-items:start; }
+  #sh-camera-review .sh-feed, #sh-camera-review .sh-event { background:var(--panel); border:1px solid var(--edge); border-radius:15px; padding:clamp(12px,2vw,18px); display:grid; gap:12px; min-width:0; }
+  #sh-camera-review .sh-screen { position:relative; overflow:hidden; isolation:isolate; border-radius:10px; aspect-ratio:16/10; background:#142721; color:#f2fff8; }
+  #sh-camera-review .sh-room { position:absolute; inset:0; background:linear-gradient(174deg,#c4cfbf 0%,#a9b9ab 55%,#758678 55.6%,#495e51 100%); }
+  #sh-camera-review .sh-window { position:absolute; top:12%; left:10%; width:25%; height:37%; border:5px solid #697f72; background:linear-gradient(90deg,transparent 47%,#829487 48%,#829487 52%,transparent 53%),linear-gradient(135deg,#dcece4,#9fb5a8); }
+  #sh-camera-review .sh-couch { position:absolute; left:8%; bottom:24%; width:44%; height:24%; border-radius:17% 17% 14% 14%; background:linear-gradient(#8d9c8a 55%,#5b6d61 56%); box-shadow:0 5px 0 #3e5247; }
+  #sh-camera-review .sh-rug { position:absolute; bottom:5%; left:26%; width:63%; height:19%; background:#98a795; transform:skewX(-20deg); border-radius:13%; opacity:.7; }
+  #sh-camera-review .sh-person { position:absolute; left:62%; top:24%; width:15%; height:62%; background:#485957; clip-path:polygon(40% 6%,60% 6%,64% 16%,61% 22%,79% 27%,92% 58%,79% 60%,68% 44%,67% 63%,75% 97%,59% 97%,50% 70%,40% 97%,23% 97%,32% 61%,34% 43%,21% 60%,10% 58%,21% 29%,39% 22%,35% 15%); }
+  #sh-camera-review .sh-person span { display:block; height:23%; background:#846d59; }
+  #sh-camera-review .sh-face { position:absolute; left:67.3%; top:26.7%; width:4.5%; height:12%; outline:2px solid #fae1a2; }
+  #sh-camera-review #sh-pose { width:100%; height:100%; position:absolute; inset:0; }
+  #sh-camera-review .sh-video-label { position:absolute; top:8px; left:8px; border-radius:5px; padding:4px 7px; background:#162c25; color:#f2fff8; font-size:12px; }
+  #sh-camera-review .sh-no-video { display:grid; place-content:center; justify-items:center; gap:6px; position:absolute; inset:0; padding:12px; text-align:center; }
+  #sh-camera-review .sh-toolbar, #sh-camera-review .sh-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+  #sh-camera-review .sh-toolbar label { display:inline-flex; align-items:center; gap:4px; }
+  #sh-camera-review .sh-toolbar button { margin-inline-start:auto; }
+  #sh-camera-review button, #sh-camera-review select, #sh-camera-review textarea { font:inherit; background:var(--panel); color:var(--ink); border:1px solid var(--edge); border-radius:8px; padding:7px 10px; }
+  #sh-camera-review input { accent-color:var(--green); }
+  #sh-camera-review button.sh-primary { background:var(--green); color:var(--green-text); border-color:var(--green); font-weight:650; }
+  #sh-camera-review .sh-feed-status { display:flex; gap:12px 24px; flex-wrap:wrap; border-top:1px solid var(--edge); padding-top:10px; }
+  #sh-camera-review .sh-feed-status div, #sh-camera-review .sh-event-person { display:grid; gap:2px; }
+  #sh-camera-review .sh-feed-status span, #sh-camera-review .sh-event-person span, #sh-camera-review .sh-meta, #sh-camera-review .sh-times { color:var(--soft); font-size:13px; }
+  #sh-camera-review .sh-event h3 { font-size:24px; }
+  #sh-camera-review .sh-event .sh-meta { margin-top:-9px; }
+  #sh-camera-review form { display:grid; gap:7px; justify-items:start; }
+  #sh-camera-review textarea { width:100%; min-height:76px; resize:vertical; }
+  #sh-camera-review .sh-saved { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--quiet); border-radius:8px; padding:8px; }
+  #sh-camera-review .sh-evidence { border-top:1px solid var(--edge); padding-top:9px; }
+  #sh-camera-review summary { font-weight:650; }
+  #sh-camera-review .sh-episode { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin-top:8px; }
+  #sh-camera-review .sh-times { display:flex; justify-content:space-between; gap:6px; margin-top:10px; }
+  #sh-camera-review .sh-series > div { margin-top:6px; }
+  #sh-camera-review .sh-series span { display:flex; gap:4px 8px; justify-content:space-between; flex-wrap:wrap; font-size:13px; }
+  #sh-camera-review .sh-series canvas { display:block; width:100%; height:30px; }
+  #sh-camera-review .sh-slider { display:block; margin-top:9px; }
+  #sh-camera-review .sh-slider input { display:block; width:100%; margin:4px 0 0; }
+  #sh-camera-review .sh-slider output { float:right; }
+  @media (max-width:680px) { #sh-camera-review .sh-layout { grid-template-columns:1fr; } #sh-camera-review .sh-event { grid-row:1; } }
+  @media (pointer:coarse) { #sh-camera-review button, #sh-camera-review select, #sh-camera-review .sh-toolbar label, #sh-camera-review summary { min-height:44px; } #sh-camera-review summary { padding-block:10px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('sh-camera-review');
+  const get = id => root.querySelector('#sh-' + id);
+  const source = get('source');
+  const result = get('result');
+  let playing = true;
+  let accepted = false;
+  const joints = [[.695,.335],[.662,.415],[.727,.415],[.651,.52],[.738,.52],[.642,.58],[.75,.58],[.669,.59],[.72,.59],[.659,.70],[.729,.70],[.650,.84],[.731,.84]];
+  const bones = [[0,1],[0,2],[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[8,10],[9,11],[10,12]];
+  function renderPose() {
+    const canvas = get('pose');
+    if (canvas.hidden || !canvas.clientWidth) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w; canvas.height = h;
+    const c = canvas.getContext('2d');
+    c.strokeStyle = c.fillStyle = '#abffd6'; c.lineWidth = 2;
+    for (const [a,b] of bones) {
+      c.beginPath(); c.moveTo(joints[a][0]*w,joints[a][1]*h);
+      c.lineTo(joints[b][0]*w,joints[b][1]*h); c.stroke();
+    }
+    for (const [x,y] of joints) { c.beginPath(); c.arc(x*w,y*h,2.8,0,2*Math.PI); c.fill(); }
+  }
+  function renderFeed() {
+    const offline = source.value === 'offline';
+    const show = playing && !offline;
+    get('feed-title').textContent = offline ? 'Hành lang' : 'Phòng khách';
+    get('source-status').textContent = offline ? 'Mất kết nối' : playing ? '● Đang phát' : 'Đã dừng xem';
+    get('source-status').classList.toggle('sh-warning', offline);
+    get('room').hidden = !show; get('video-label').hidden = !show;
+    get('no-video').hidden = show;
+    get('no-video').querySelector('strong').textContent = offline ? 'Camera mất kết nối' : 'Đã dừng xem trực tiếp';
+    get('no-video').querySelector('span').textContent = offline ? 'Lần cuối có hình lúc 09:42' : 'Giám sát nền vẫn hoạt động';
+    get('worker').textContent = offline ? 'Không đọc được nguồn' : 'Đang phân tích';
+    get('identity').textContent = !show ? 'Chưa có dữ liệu hiển thị'
+      : get('faces').checked ? 'Bà Lan · đã nhận diện' : 'Đã ẩn trên màn hình này';
+    get('face-box').hidden = !get('faces').checked;
+    get('pose').hidden = !get('body').checked;
+    get('play').disabled = offline;
+    get('play').textContent = playing ? 'Dừng xem' : 'Xem trực tiếp';
+    renderPose();
+  }
+  source.addEventListener('change', () => { playing = true; renderFeed(); });
+  get('faces').addEventListener('change', renderFeed);
+  get('body').addEventListener('change', renderFeed);
+  get('play').addEventListener('click', () => { playing = !playing; renderFeed(); });
+  get('open-live').addEventListener('click', () => { source.value = 'live'; playing = true; renderFeed(); get('play').focus(); });
+  get('accept').addEventListener('click', () => {
+    if (!accepted) { accepted = true; get('state').textContent = 'Đã tiếp nhận'; }
+    result.hidden = false; get('accept').hidden = true; get('note').focus();
+  });
+  result.addEventListener('submit', event => {
+    event.preventDefault();
+    const note = get('note').value.trim();
+    if (!note) { get('note').focus(); return; }
+    get('saved').textContent = 'Kết quả đã ghi: ' + note;
+    get('saved').hidden = false;
+    get('state').textContent = 'Đã ghi kết quả';
+    result.hidden = true;
+    get('accept').textContent = 'Sửa kết quả'; get('accept').hidden = false; get('accept').focus();
+  });
+  const samples = {
+    fall: [[39,40,40,41,45,54,65,77,82],[7,8,8,10,17,34,54,71,75],[.08,.09,.08,.12,.28,.74,1.22,.61,.22]],
+    still: [[81,81,82,82,81,81,82,82,82],[76,76,76,75,75,76,76,76,76],[.13,.11,.09,.08,.07,.06,.07,.06,.05]]
+  };
+  const scales = [100,90,1.4];
+  const canvases = [...root.querySelectorAll('[data-signal]')];
+  function renderChart() {
+    const signals = samples[get('episode').value];
+    const index = Number(get('range').value);
+    const locale = value => value.toLocaleString('vi-VN');
+    get('time').textContent = locale((index-8)/2) + ' giây';
+    get('hip').textContent = signals[0][index] + '%';
+    get('angle').textContent = signals[1][index] + '°';
+    get('motion').textContent = locale(signals[2][index]) + ' chiều dài thân/giây';
+    const probe = get('color-probe');
+    const color = name => { probe.style.color = 'var(' + name + ')'; return getComputedStyle(probe).color; };
+    const gridColor = color('--edge'), signalColor = color('--green'), markerColor = color('--line');
+    canvases.forEach((canvas, id) => {
+      if (!canvas.clientWidth) return;
+      const w = canvas.clientWidth, h = canvas.clientHeight, x = i => 4+(w-8)*i/8;
+      const y = v => h-4-(h-8)*v/scales[id];
+      canvas.width = w; canvas.height = h;
+      const c = canvas.getContext('2d');
+      c.strokeStyle = gridColor; c.beginPath(); c.moveTo(x(0),h-4); c.lineTo(x(8),h-4); c.stroke();
+      c.strokeStyle = signalColor; c.lineWidth = 2; c.beginPath();
+      signals[id].forEach((value,i) => i ? c.lineTo(x(i),y(value)) : c.moveTo(x(i),y(value)));
+      c.stroke();
+      c.strokeStyle = markerColor; c.lineWidth = 1; c.beginPath(); c.moveTo(x(8),0); c.lineTo(x(8),h); c.stroke();
+      c.fillStyle = signalColor; c.beginPath(); c.arc(x(index),y(signals[id][index]),3.5,0,2*Math.PI); c.fill();
+    });
+  }
+  const observer = new ResizeObserver(() => { renderPose(); renderChart(); });
+  observer.observe(get('room'));
+  canvases.forEach(canvas => observer.observe(canvas));
+  root.querySelector('details').addEventListener('toggle', renderChart);
+  get('episode').addEventListener('change', () => { get('range').value = '8'; renderChart(); });
+  get('range').addEventListener('input', renderChart);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderChart);
+  renderFeed(); renderChart();
+})();
+</script>

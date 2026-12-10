@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>S-Healthy · Live camera</title>
+<style>body{font:17px system-ui;max-width:960px;margin:40px auto;background:#f2f6f5;color:#163a35}button,select{padding:12px;margin:8px}video{width:100%;background:#142823;border-radius:12px}#message{min-height:30px}</style>
+<h1>S-Healthy · Quan sát trực tiếp</h1><select id="cameras" aria-label="Camera"></select><button id="refresh">Làm mới</button><button id="start">Xem trực tiếp</button><button id="stop">Dừng</button><button id="logout">Đăng xuất</button><p id="message" role="status"></p><video id="video" controls autoplay muted playsinline></video>
+<script>
+(async()=>{
+ const ctx=window.cameraDemoContext;if(!ctx){document.body.textContent='Hãy mở scripts/camera-demo/camera-demo.html và đăng nhập.';return;}
+ const cameras=document.getElementById('cameras'),video=document.getElementById('video'),message=document.getElementById('message');
+ const start=document.getElementById('start'),stop=document.getElementById('stop'),refresh=document.getElementById('refresh'),logout=document.getElementById('logout');
+ const {base,token}=ctx;delete window.cameraDemoContext;
+ const auth={Authorization:'Bearer '+token};let session=null,hls=null,camera=null,retry=null,retries=0;
+ const msg=t=>message.textContent=t;
+ async function api(path,options={}){const r=await fetch(base+path,{...options,headers:{...auth,...options.headers}});if(!r.ok){let d;try{d=await r.json()}catch{};throw Error(d?.detail||'Yêu cầu thất bại: '+r.status)}return r.status===204?null:r.json();}
+ async function end(){clearTimeout(retry);if(hls){hls.destroy();hls=null}video.pause();video.removeAttribute('src');video.load();if(session){const s=session;session=null;await api('/api/v1/cameras/'+camera+'/stream-sessions/'+s.id,{method:'DELETE'}).catch(()=>{})}msg('Đã dừng.');}
+ async function load(){await end();const list=await api('/api/v1/cameras/viewable');cameras.replaceChildren();for(const c of list){const o=document.createElement('option');o.value=c.id;o.textContent=c.name+(c.enabled?'':' · đã tắt');cameras.append(o)}msg(list.length?'Chọn camera để xem.':'Chưa có camera được cấp quyền.');}
+ try {
+ const lib=await fetch(base+'/api/v1/camera-demo/hls.min.js',{headers:auth});if(!lib.ok)throw Error('Không tải được trình phát');
+ const url=URL.createObjectURL(new Blob([await lib.text()],{type:'application/javascript'}));const script=document.createElement('script');script.src=url;await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.head.append(script)});URL.revokeObjectURL(url);
+ await load();
+ }catch(e){msg(e.message);return;}
+ start.onclick=async()=>{start.disabled=true;await end();retries=0;camera=cameras.value;if(!camera){start.disabled=false;return;}msg('Đang kết nối…');try{
+ session=await api('/api/v1/cameras/'+camera+'/stream-sessions',{method:'POST'});
+ if(!Hls.isSupported())throw Error('Trình duyệt cần hỗ trợ MediaSource (Chrome/Edge).');
+ hls=new Hls({maxBufferLength:4,backBufferLength:0,xhrSetup:xhr=>{xhr.setRequestHeader('Authorization','Bearer '+token);xhr.setRequestHeader('X-Stream-Token',session.streamToken);}});
+ hls.on(Hls.Events.ERROR,async(_e,data)=>{if(!data.fatal)return;const code=data.response?.code;if(code===401||code===403||code===404||code===410){await end();msg('Phiên hết hạn hoặc quyền đã thu hồi.');return;}if(retries++<3){msg('Mất hình. Đang thử kết nối lại…');retry=setTimeout(()=>hls?.startLoad(),3000);}else{await end();msg('Không nhận được hình. Kiểm tra camera, codec và trạng thái nguồn.');}});
+ hls.on(Hls.Events.MANIFEST_PARSED,()=>{msg('Đang phát HLS.');video.play().catch(()=>msg('Bấm Play để phát.'));});
+ hls.loadSource(base+session.playlist);hls.attachMedia(video);
+ }catch(e){await end();msg(e.message)}finally{start.disabled=false}};
+ stop.onclick=end;refresh.onclick=()=>load().catch(e=>msg(e.message));
+ logout.onclick=async()=>{await end();await api('/api/v1/auth/logout',{method:'POST'});location.reload()};
+ cameras.onchange=async()=>{await end();try{const s=await api('/api/v1/cameras/'+cameras.value+'/status');msg('Trạng thái lần kiểm tra cuối: '+s.state+(s.error?' · '+s.error:''));}catch(e){msg(e.message)}};
+ window.addEventListener('pagehide',()=>{if(session)fetch(base+'/api/v1/cameras/'+camera+'/stream-sessions/'+session.id,{method:'DELETE',headers:auth,keepalive:true})});
+})();
+</script></html>

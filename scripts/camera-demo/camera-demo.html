@@ -1,0 +1,15 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>S-Healthy camera login</title>
+<style>body{font:18px system-ui;max-width:700px;margin:60px auto}input,button{padding:12px;margin:8px;display:block;width:90%}</style>
+<h1>S-Healthy · Camera demo</h1><p>Mở http://localhost:5173 trên Chrome/Edge sau khi chạy serve-camera-demo.ps1. Token chỉ giữ trong bộ nhớ của tab.</p>
+<form id="login"><input id="server" value="http://localhost:8080" aria-label="Backend URL"><input id="email" type="email" placeholder="Email" required><input id="password" type="password" placeholder="Mật khẩu" required><button>Đăng nhập</button></form><p id="error"></p>
+<script>
+login.onsubmit=async e=>{e.preventDefault();try{
+ const base=new URL(server.value).origin;
+ const r=await fetch(base+'/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:password.value})});
+ if(!r.ok)throw Error('Không đăng nhập được: '+r.status);
+ const auth=await r.json();password.value='';
+ const page=await fetch(base+'/api/v1/camera-demo',{headers:{Authorization:'Bearer '+auth.accessToken}});
+ if(!page.ok)throw Error('Không tải được giao diện');
+ const html=await page.text();window.cameraDemoContext={base,token:auth.accessToken};document.open();document.write(html);document.close();
+ }catch(e){error.textContent=e.message}};
+</script></html>

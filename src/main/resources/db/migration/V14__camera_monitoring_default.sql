@@ -1,0 +1,1 @@
+ALTER TABLE cameras ALTER COLUMN monitor_enabled SET DEFAULT TRUE;

@@ -1,0 +1,16 @@
+.care-form fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.85rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.care-form h3 { margin-bottom: 0.5rem; }
+.care-records { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.65rem; }
+.care-records li { padding: 0.8rem; border: 1px solid #dce7e4; border-radius: 10px; overflow-wrap: anywhere; }
+.care-records p { margin: 0.35rem 0; white-space: pre-wrap; }
+.care-filters { display: flex; gap: 0.65rem; align-items: end; flex-wrap: wrap; }
+.care-filters label { display: grid; gap: 0.25rem; }
+.care-filters input, .care-filters select { padding: 0.4rem; border: 1px solid #cadbd4; border-radius: 6px; background: white; }
+.care-series { min-height: 130px; display: flex; gap: 0.6rem; align-items: end; overflow: auto; padding: 0.5rem 0; }
+.care-point { min-width: 42px; text-align: center; display: grid; gap: 0.25rem; justify-items: center; font-size: 0.75rem; }
+.care-bars { height: 108px; display: flex; gap: 3px; align-items: end; }
+.care-bar { width: 13px; background: #197967; border-radius: 3px 3px 0 0; }
+.care-bar-secondary { background: #5265a9; }
+.care-groups { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.care-navigation { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: .75rem; }
+

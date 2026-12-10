@@ -1,0 +1,92 @@
+.face-capture {
+  display: grid;
+  gap: .8rem;
+  max-width: 44rem;
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--surface-muted);
+}
+
+.face-capture-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.face-capture h3, .face-capture p { margin: 0; }
+.face-capture > button { justify-self: start; }
+
+.face-capture-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.face-capture-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+}
+
+.face-capture-steps [aria-current="step"] { border-color: currentColor; font-weight: 700; }
+.face-capture-check { color: var(--green, #166048); font-weight: 700; }
+
+.face-capture-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 9rem;
+  overflow: hidden;
+  border-radius: .65rem;
+  background: #13251f;
+}
+
+.face-capture-stage video {
+  display: block;
+  width: 100%;
+  max-height: min(45svh, 24rem);
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+
+.face-capture-guide {
+  position: absolute;
+  width: min(60%, 15rem);
+  height: 80%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 50rem rgb(0 0 0 / 32%);
+  pointer-events: none;
+}
+
+.face-capture-instruction { font-weight: 650; }
+.face-capture-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
+}
+
+.face-capture-samples > div {
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+}
+
+.face-capture-samples img {
+  width: 4.75rem;
+  height: 4.75rem;
+  object-fit: contain;
+  border-radius: .55rem;
+}
+
+.face-upload summary { width: fit-content; font-weight: 650; cursor: pointer; }
+.face-upload .management-form { margin-top: .65rem; }
