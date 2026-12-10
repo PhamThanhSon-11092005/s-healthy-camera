@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="S-Healthy Local" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.app_theo_doi_suc_khoe.SHealthyLocalApplication" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <module name="App_theo_doi_suc_khoe" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
