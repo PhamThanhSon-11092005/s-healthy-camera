@@ -1,0 +1,9 @@
+{
+  "fall_window": 1.25,
+  "fall_drop": 0.52,
+  "fall_speed": 0.75,
+  "shoulder_drop_ratio": 0.25,
+  "low_hold": 0.16,
+  "frontal_low_hold": 0.30
+}
+
